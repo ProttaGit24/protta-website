@@ -1,0 +1,674 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PROTTA Media Enterprise – Creativity. Purpose. Impacting Generations. Music, media, entertainment, education and creative services.">
+  <meta name="theme-color" content="#080808">
+  <title>PROTTA | Creativity. Purpose. Impacting Generations.</title>
+
+  <style>
+    :root {
+      --black: #080808;
+      --dark: #111111;
+      --gold: #d8ad52;
+      --light-gold: #f5d98b;
+      --blue: #65c8ed;
+      --white: #ffffff;
+      --muted: #b8b8b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.7;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1100px, 90%);
+      margin: auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,8,8,.96);
+      border-bottom: 1px solid rgba(216,173,82,.25);
+    }
+
+    .navbar {
+      min-height: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      color: var(--gold);
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: 5px;
+    }
+
+    .logo span {
+      color: var(--blue);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      font-size: 13px;
+      color: #eeeeee;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 23px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--light-gold), var(--gold));
+      color: #111;
+      font-weight: bold;
+      transition: .3s;
+      border: none;
+    }
+
+    .button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 20px #d8ad5244;
+    }
+
+    .hero {
+      min-height: 610px;
+      display: flex;
+      align-items: center;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 40%, #30230d 0%, #11100d 35%, #080808 75%);
+      padding: 100px 0;
+    }
+
+    .hero-content {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 10vw, 100px);
+      letter-spacing: 12px;
+      color: var(--gold);
+      line-height: 1.2;
+      margin: 18px 0;
+    }
+
+    .hero h2 {
+      font-size: clamp(19px, 4vw, 32px);
+      font-weight: 400;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+    }
+
+    .section {
+      padding: 85px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .section-title h2 {
+      color: var(--gold);
+      font-size: clamp(28px, 5vw, 40px);
+      margin-bottom: 10px;
+    }
+
+    .section-title p {
+      color: var(--muted);
+    }
+
+    .about-content {
+      max-width: 850px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .about-content p {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .highlight {
+      color: var(--light-gold);
+      font-weight: bold;
+    }
+
+    .values {
+      background: var(--dark);
+    }
+
+    .value-grid, .service-grid, .founder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+    }
+
+    .value-card, .service-card, .founder-card {
+      background: #151515;
+      padding: 28px;
+      border: 1px solid #34302a;
+      border-radius: 8px;
+      transition: .3s;
+    }
+
+    .value-card:hover, .service-card:hover, .founder-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-5px);
+    }
+
+    .value-card h3, .service-card h3 {
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .value-card p, .service-card p, .founder-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .service-card .number {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .founders {
+      background: #0d0d0d;
+    }
+
+    .founder-card {
+      text-align: center;
+    }
+
+    .founder-icon {
+      width: 85px;
+      height: 85px;
+      margin: 0 auto 20px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .founder-card h3 {
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .founder-role {
+      color: var(--blue) !important;
+      margin-bottom: 15px;
+    }
+
+    .cta {
+      text-align: center;
+      background: linear-gradient(120deg, #1b170e, #101010, #0b1820);
+      padding: 75px 20px;
+    }
+
+    .cta h2 {
+      color: var(--gold);
+      font-size: clamp(27px, 5vw, 40px);
+      margin-bottom: 15px;
+    }
+
+    .cta p {
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    .contact {
+      background: var(--dark);
+      text-align: center;
+    }
+
+    .contact-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .contact-item {
+      padding: 22px;
+      background: #191919;
+      border-radius: 7px;
+    }
+
+    .contact-item h3 {
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .contact-item p, .contact-item a {
+      color: var(--muted);
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-item a:hover {
+      color: var(--blue);
+    }
+
+    footer {
+      padding: 35px 15px;
+      text-align: center;
+      background: #050505;
+      border-top: 1px solid #342b1b;
+    }
+
+    footer .logo {
+      margin-bottom: 10px;
+    }
+
+    footer p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .socials a {
+      color: var(--blue);
+      font-size: 14px;
+    }
+
+    .socials a:hover {
+      color: var(--gold);
+    }
+
+    @media(max-width: 700px) {
+      .navbar {
+        padding: 15px 0;
+        flex-direction: column;
+      }
+
+      nav {
+        justify-content: center;
+        gap: 13px;
+      }
+
+      nav a {
+        font-size: 12px;
+      }
+
+      .hero {
+        min-height: 500px;
+        padding: 75px 0;
+      }
+
+      .hero h1 {
+        letter-spacing: 7px;
+      }
+
+      .section {
+        padding: 65px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="container navbar">
+    <a href="#home" class="logo">PRO<span>T</span>TA</a>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#founders">Founders</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact" class="button">Book Now</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="home">
+    <div class="container hero-content">
+      <div class="eyebrow">STARLANE GLOBAL EMPIRE PRESENTS</div>
+
+      <h1>PROTTA</h1>
+
+      <h2>Creativity. Purpose. Impacting Generations.</h2>
+
+      <p>
+        We transform ideas into compelling creative experiences
+        through media, music, entertainment, education and
+        innovative ventures.
+      </p>
+
+      <a href="#services" class="button">Explore Our Services</a>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-title">
+        <div class="eyebrow">Who We Are</div>
+        <h2>More Than Creativity</h2>
+        <p>Two Names. One Vision. Endless Possibilities.</p>
+      </div>
+
+      <div class="about-content">
+        <p>
+          PROTTA was born in 2022 following the meeting of
+          <span class="highlight">Prospero and Henrietta</span>,
+          now married. Our name represents the fusion of two
+          individuals, their talents, passions and shared vision.
+        </p>
+
+        <p>
+          What began as a personal connection evolved into a
+          creative enterprise driven by innovation, excellence
+          and purposeful storytelling through media, music,
+          entertainment and creative ventures.
+        </p>
+
+        <p>
+          Today, PROTTA represents more than two names. It
+          represents partnership, creativity, unity and a shared
+          commitment to turning ideas into lasting impact.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section values">
+    <div class="container">
+      <div class="section-title">
+        <div class="eyebrow">Our Foundation</div>
+        <h2>Our Vision & Mission</h2>
+      </div>
+
+      <div class="value-grid">
+        <div class="value-card">
+          <h3>Our Vision</h3>
+          <p>
+            To inspire, create, and transform through innovative
+            and impactful media.
+          </p>
+        </div>
+
+        <div class="value-card">
+          <h3>Our Mission</h3>
+          <p>
+            To turn bold ideas into compelling creative experiences
+            that connect, inspire, and leave a lasting mark.
+          </p>
+        </div>
+
+        <div class="value-card">
+          <h3>Our Philosophy</h3>
+          <p>
+            Creativity should have purpose, quality should be
+            uncompromising, and every idea has the potential
+            to make an impact.
+          </p>
+        </div>
+
+        <div class="value-card">
+          <h3>Our Difference</h3>
+          <p>
+            We combine diverse creative talents, fresh perspectives
+            and personal commitment to deliver exceptional results.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="container">
+      <div class="section-title">
+        <div class="eyebrow">What We Do</div>
+        <h2>Our Services</h2>
+        <p>Creative solutions. Professional delivery. Lasting impact.</p>
+      </div>
+
+      <div class="service-grid">
+
+        <div class="service-card">
+          <div class="number">01 / AUDIO</div>
+          <h3>Music Production & Audio</h3>
+          <p>
+            Music composition, songwriting, arrangement,
+            recording, vocal production, mixing and mastering.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="number">02 / VIDEO</div>
+          <h3>Video Production & Editing</h3>
+          <p>
+            Creative video production, filming, editing,
+            promotional videos, music videos, documentaries
+            and event coverage.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="number">03 / DESIGN</div>
+          <h3>Graphics Design & Branding</h3>
+          <p>
+            Creative graphic design, logo development,
+            brand identity, promotional materials and
+            digital designs.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="number">04 / CONTENT</div>
+          <h3>Media & Content Creation</h3>
+          <p>
+            Engaging digital content for individuals,
+            businesses, brands and organisations.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="number">05 / ENTERTAINMENT</div>
+          <h3>Live Music & Entertainment</h3>
+          <p>
+            Live musical performances, instrumental
+            presentations, vocal entertainment and
+            event musical direction.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="number">06 / EDUCATION</div>
+          <h3>Music Education & Training</h3>
+          <p>
+            Music lessons, vocal training, dance lessons,
+            piano and violin instruction, music theory
+            and practical musicianship.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <div class="number">07 / EVENTS</div>
+          <h3>MC & Event Hosting</h3>
+          <p>
+            Professional event hosting, programme
+            coordination, audience engagement and
+            elegant presentation of special occasions.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section founders" id="founders">
+    <div class="container">
+      <div class="section-title">
+        <div class="eyebrow">The People Behind PROTTA</div>
+        <h2>Meet Our Founders</h2>
+        <p>One partnership. Shared passion. A common vision.</p>
+      </div>
+
+      <div class="founder-grid">
+
+        <div class="founder-card">
+          <div class="founder-icon">P</div>
+          <h3>Prospero Chidera</h3>
+          <p class="founder-role">Co-Founder & Creative Director</p>
+          <p>
+            Musician, composer, writer, creative producer
+            and media professional with a passion for
+            excellence and purposeful creativity.
+          </p>
+        </div>
+
+        <div class="founder-card">
+          <div class="founder-icon">E</div>
+          <h3>Henrietta Chidera</h3>
+          <p class="founder-role">Co-Founder & Creative Director</p>
+          <p>
+            Violinist, musician and creative professional
+            bringing artistry, musical excellence and
+            creative vision to PROTTA.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <h2>Let's Create Something Remarkable.</h2>
+      <p>
+        Have an idea, a project or an event?
+        Let's bring your vision to life.
+      </p>
+      <a
+        href="https://wa.me/2349030446252?text=Hello%20PROTTA%2C%20I%20would%20like%20to%20make%20an%20enquiry."
+        class="button">
+        Contact Us on WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="section-title">
+        <div class="eyebrow">Get In Touch</div>
+        <h2>Contact PROTTA</h2>
+        <p>We would love to hear from you.</p>
+      </div>
+
+      <div class="contact-details">
+
+        <div class="contact-item">
+          <h3>Telephone</h3>
+          <a href="tel:09121747056">09121747056</a>
+        </div>
+
+        <div class="contact-item">
+          <h3>WhatsApp</h3>
+          <a href="https://wa.me/2349030446252">09030446252</a>
+        </div>
+
+        <div class="contact-item">
+          <h3>Email</h3>
+          <a href="mailto:prottamedia@gmail.com">
+            prottamedia@gmail.com
+          </a>
+        </div>
+
+        <div class="contact-item">
+          <h3>Location</h3>
+          <p>Nnewi / Ekwulobia, Anambra State, Nigeria</p>
+        </div>
+
+      </div>
+
+      <div class="socials">
+        <a href="https://www.facebook.com/share/1CcvoRLeus/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/protta24" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@protta24" target="_blank" rel="noopener">TikTok</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="logo">PRO<span>T</span>TA</div>
+  <p>Creativity. Purpose. Impacting Generations.</p>
+  <p>A STARLANE GLOBAL EMPIRE Enterprise.</p>
+  <p>© <span id="year"></span> PROTTA Media Enterprise. All rights reserved.</p>
+</footer>
+
+<script>
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+</script>
+
+</body>
+</html>
