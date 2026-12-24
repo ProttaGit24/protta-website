@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTTA | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#fff;font-family:Arial,sans-serif}
+header{background:#111827;padding:22px;border-bottom:2px solid #d6ae45}
+.logo{color:#e5bd55;font-size:27px;font-weight:bold}
+.sub{color:#aab6c5;font-size:12px;margin-top:5px}
+main{max-width:900px;margin:35px auto;padding:18px}
+.panel{background:#141c2b;padding:25px;border-radius:12px;margin-bottom:20px}
+h2{color:#e5bd55}
+input{width:100%;padding:14px;margin:9px 0;background:#080b12;border:1px solid #46536a;border-radius:7px;color:white}
+button{padding:13px 20px;background:#d6ae45;color:#101010;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:10px}
+button.secondary{background:#26354b;color:white}
+.message{color:#f2c75c;min-height:24px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{background:#202b3d;padding:20px;border-radius:10px}
+.stat strong{display:block;color:#e5bd55;font-size:28px;margin-top:10px}
+.small{color:#aab6c5;font-size:13px}
+.hidden{display:none}
+footer{text-align:center;color:#8190a5;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PROTTA</div>
+  <div class="sub">CREATIVITY. PURPOSE. IMPACTING GENERATIONS.</div>
+</header>
+
+<main>
+
+<section id="loginPanel" class="panel">
+  <h2>Administrator Login</h2>
+  <p class="small">Secure access for PROTTA management.</p>
+
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Administrator email" required>
+    <input id="password" type="password" placeholder="Password" required>
+    <button type="submit">LOG IN</button>
+  </form>
+  <div id="loginMessage" class="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="panel">
+    <h2>Welcome to PROTTA Management</h2>
+    <p id="welcome" class="small">Administrator</p>
+    <button id="logoutButton" class="secondary">LOG OUT</button>
+  </div>
+
+  <div class="cards">
+    <div class="stat">
+      Bookings
+      <strong id="bookingCount">—</strong>
+      <div class="small">Total records</div>
+    </div>
+    <div class="stat">
+      Payments
+      <strong id="paymentCount">—</strong>
+      <div class="small">Total records</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Management Centre</h2>
+    <p>Booking management</p>
+    <p>Payment verification</p>
+    <p>Customer management</p>
+    <p>Services and packages</p>
+    <p>Monthly and yearly revenue reports</p>
+    <div class="message" id="dashboardMessage">
+      Your administrator login is active.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  PROTTA MEDIA ENTERPRISE · PRIVATE ADMINISTRATION
+</footer>
+
+<script>
+const SUPABASE_URL = "https://xpwfwrhmqoonndoxuwwu.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_PLa1PWaJJsSkhj7grfmLtA_Ou7g08Bh";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
+
+async function showAdmin(user) {
+  const {data, error} = await client
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error || !data || data.role !== "admin") {
+    await client.auth.signOut();
+    loginPanel.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    loginMessage.textContent =
+      "Access denied. This account is not an administrator.";
+    return;
+  }
+
+  loginPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  document.getElementById("welcome").textContent =
+    "Logged in as: " + user.email;
+
+  loadDashboard();
+}
+
+async function loadDashboard() {
+  const {count: bookings, error: bookingError} =
+    await client.from("bookings")
+      .select("*", {count:"exact", head:true});
+
+  const {count: payments, error: paymentError} =
+    await client.from("payments")
+      .select("*", {count:"exact", head:true});
+
+  document.getElementById("bookingCount").textContent =
+    bookingError ? "—" : bookings;
+
+  document.getElementById("paymentCount").textContent =
+    paymentError ? "—" : payments;
+}
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  loginMessage.textContent = "Checking your login...";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {data, error} = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    loginMessage.textContent = "Login failed: " + error.message;
+    return;
+  }
+
+  await showAdmin(data.user);
+});
+
+document.getElementById("logoutButton")
+.addEventListener("click", async function() {
+  await client.auth.signOut();
+  dashboard.classList.add("hidden");
+  loginPanel.classList.remove("hidden");
+  document.getElementById("password").value = "";
+  loginMessage.textContent = "You have logged out.";
+});
+
+async function checkExistingSession() {
+  const {data} = await client.auth.getSession();
+
+  if (data.session) {
+    await showAdmin(data.session.user);
+  }
+}
+
+checkExistingSession();
+</script>
+
+</body>
+</html>
