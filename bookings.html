@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTTA | Booking Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#fff;font-family:Arial,sans-serif}
+header{background:#111827;padding:20px;border-bottom:2px solid #d6ae45}
+.logo{color:#e5bd55;font-size:26px;font-weight:bold}
+.sub{color:#aab6c5;font-size:12px;margin-top:5px}
+main{max-width:1100px;margin:25px auto;padding:15px}
+.panel{background:#141c2b;padding:20px;border-radius:12px;margin-bottom:18px}
+h2{color:#e5bd55;margin-top:0}
+.small{color:#aab6c5;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.stat{background:#202b3d;padding:17px;border-radius:9px}
+.stat strong{display:block;color:#e5bd55;font-size:26px;margin-top:8px}
+button,select{padding:11px;border:0;border-radius:6px;margin:4px;font-weight:bold}
+button{background:#d6ae45;color:#101010;cursor:pointer}
+button.secondary{background:#26354b;color:white}
+button.danger{background:#a83242;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+select{background:#080b12;color:white;border:1px solid #46536a}
+.booking{background:#202b3d;padding:17px;border-radius:9px;margin:12px 0}
+.booking h3{color:#e5bd55;margin:0 0 12px}
+.detail{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.status{display:inline-block;padding:5px 9px;border-radius:5px;background:#34445b;font-size:11px;font-weight:bold;margin:5px 0}
+.message{color:#f2c75c;min-height:24px;margin:10px 0}
+.actions{margin-top:12px}
+.hidden{display:none}
+a{color:#e5bd55}
+footer{text-align:center;color:#8190a5;padding:25px;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PROTTA</div>
+  <div class="sub">BOOKING MANAGEMENT CENTRE</div>
+</header>
+
+<main>
+
+<section id="loadingPanel" class="panel">
+  <h2>Checking administrator access...</h2>
+  <p class="small">Please wait.</p>
+</section>
+
+<section id="accessDenied" class="panel hidden">
+  <h2>Access denied</h2>
+  <p>You must log in with a PROTTA administrator account.</p>
+  <a href="admin.html">Return to administrator login</a>
+</section>
+
+<section id="bookingDashboard" class="hidden">
+
+  <div class="panel">
+    <h2>Booking Management</h2>
+    <p class="small" id="adminName">Administrator</p>
+    <a href="admin.html">← Back to main dashboard</a>
+    <div style="margin-top:15px">
+      <button id="refreshButton">REFRESH BOOKINGS</button>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="stat">Total Bookings<strong id="totalCount">0</strong></div>
+    <div class="stat">Pending<strong id="pendingCount">0</strong></div>
+    <div class="stat">Approved<strong id="approvedCount">0</strong></div>
+    <div class="stat">Rejected<strong id="rejectedCount">0</strong></div>
+    <div class="stat">Completed<strong id="completedCount">0</strong></div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <h2>Customer Bookings</h2>
+
+    <label for="statusFilter" class="small">Filter bookings:</label>
+    <select id="statusFilter">
+      <option value="all">All bookings</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+      <option value="cancelled">Cancelled</option>
+      <option value="completed">Completed</option>
+    </select>
+
+    <div id="bookingMessage" class="message"></div>
+    <div id="bookingList"></div>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+PROTTA MEDIA ENTERPRISE · PRIVATE ADMINISTRATION
+</footer>
+
+<script>
+const SUPABASE_URL = "https://xpwfwrhmqoonndoxuwwu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PLa1PWaJJsSkhj7grfmLtA_Ou7g08Bh";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loadingPanel = document.getElementById("loadingPanel");
+const accessDenied = document.getElementById("accessDenied");
+const dashboard = document.getElementById("bookingDashboard");
+const bookingList = document.getElementById("bookingList");
+const bookingMessage = document.getElementById("bookingMessage");
+
+let allBookings = [];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
+}
+
+function formatDate(value) {
+  if (!value) return "Not provided";
+
+  return new Date(value).toLocaleString("en-GB", {
+    timeZone:"Africa/Lagos",
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
+}
+
+async function checkAdmin() {
+  const {data:sessionData, error:sessionError} =
+    await client.auth.getSession();
+
+  const session = sessionData?.session;
+
+  if (sessionError || !session) {
+    showDenied();
+    return;
+  }
+
+  const user = session.user;
+
+  const {data:profile, error} = await client
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error || !profile || profile.role !== "admin") {
+    showDenied();
+    return;
+  }
+
+  loadingPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  document.getElementById("adminName").textContent =
+    "Logged in as: " + user.email;
+
+  await loadBookings();
+}
+
+function showDenied() {
+  loadingPanel.classList.add("hidden");
+  dashboard.classList.add("hidden");
+  accessDenied.classList.remove("hidden");
+}
+
+async function loadBookings() {
+  bookingMessage.textContent = "Loading bookings...";
+  bookingList.innerHTML = "";
+
+  const {data, error} = await client
+    .from("bookings")
+    .select(`
+      id,
+      booking_reference,
+      customer_name,
+      customer_email,
+      customer_phone,
+      requested_start,
+      booking_date,
+      booking_time,
+      duration_minutes,
+      customer_message,
+      status,
+      payment_status,
+      created_at,
+      services(name),
+      staff_members(full_name)
+    `)
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    bookingMessage.textContent =
+      "Could not load bookings: " + error.message;
+    return;
+  }
+
+  allBookings = data || [];
+  updateStatistics();
+  displayBookings();
+
+  bookingMessage.textContent =
+    allBookings.length + " booking record(s) found.";
+}
+
+function updateStatistics() {
+  document.getElementById("totalCount").textContent =
+    allBookings.length;
+
+  ["pending","approved","rejected","completed"].forEach(status => {
+    const count = allBookings.filter(
+      booking => booking.status === status
+    ).length;
+
+    document.getElementById(status + "Count").textContent = count;
+  });
+}
+
+function displayBookings() {
+  const filter = document.getElementById("statusFilter").value;
+
+  const bookings = filter === "all"
+    ? allBookings
+    : allBookings.filter(item => item.status === filter);
+
+  if (!bookings.length) {
+    bookingList.innerHTML =
+      '<p class="small">No bookings found in this category.</p>';
+    return;
+  }
+
+  bookingList.innerHTML = bookings.map(booking => {
+    const service = booking.services?.name || "Not specified";
+    const staff = booking.staff_members?.full_name || "Not assigned";
+
+    const appointmentDate = booking.requested_start
+      ? formatDate(booking.requested_start)
+      : (booking.booking_date || "Not provided") +
+        " " + (booking.booking_time || "");
+
+    let buttons = "";
+
+    if (booking.status === "pending") {
+      buttons = `
+        <button onclick="changeStatus('${booking.id}','approved')">
+          APPROVE
+        </button>
+        <button class="danger"
+          onclick="changeStatus('${booking.id}','rejected')">
+          REJECT
+        </button>`;
+    }
+
+    if (booking.status === "approved") {
+      buttons = `
+        <button onclick="changeStatus('${booking.id}','completed')">
+          MARK COMPLETED
+        </button>
+        <button class="danger"
+          onclick="changeStatus('${booking.id}','cancelled')">
+          CANCEL
+        </button>`;
+    }
+
+    return `
+      <div class="booking">
+        <h3>${escapeHTML(booking.booking_reference)}</h3>
+
+        <div class="status">
+          ${escapeHTML(booking.status.toUpperCase())}
+        </div>
+
+        <div class="detail">
+          <strong>Customer:</strong> ${escapeHTML(booking.customer_name)}<br>
+          <strong>Email:</strong> ${escapeHTML(booking.customer_email)}<br>
+          <strong>Phone:</strong> ${escapeHTML(booking.customer_phone)}<br>
+          <strong>Service:</strong> ${escapeHTML(service)}<br>
+          <strong>Staff:</strong> ${escapeHTML(staff)}<br>
+          <strong>Appointment:</strong> ${escapeHTML(appointmentDate)}<br>
+          <strong>Duration:</strong> ${escapeHTML(booking.duration_minutes)} minutes<br>
+          <strong>Payment:</strong> ${escapeHTML(booking.payment_status)}<br>
+          <strong>Message:</strong> ${escapeHTML(booking.customer_message || "None")}
+        </div>
+
+        <div class="actions">${buttons}</div>
+      </div>`;
+  }).join("");
+}
+
+async function changeStatus(id, newStatus) {
+  const allowed = [
+    "approved","rejected","cancelled","completed"
+  ];
+
+  if (!allowed.includes(newStatus)) return;
+
+  const booking = allBookings.find(item => item.id === id);
+  if (!booking) return;
+
+  const confirmation =
+    "Change booking " + booking.booking_reference +
+    " to " + newStatus.toUpperCase() + "?";
+
+  if (!confirm(confirmation)) return;
+
+  bookingMessage.textContent = "Updating booking...";
+
+  const {error} = await client
+    .from("bookings")
+    .update({status:newStatus})
+    .eq("id",id);
+
+  if (error) {
+    bookingMessage.textContent =
+      "Update failed: " + error.message;
+    return;
+  }
+
+  bookingMessage.textContent = "Booking updated successfully.";
+  await loadBookings();
+}
+
+document.getElementById("refreshButton")
+  .addEventListener("click", loadBookings);
+
+document.getElementById("statusFilter")
+  .addEventListener("change", displayBookings);
+
+checkAdmin();
+</script>
+
+</body>
+</html>
