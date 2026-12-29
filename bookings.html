@@ -199,6 +199,7 @@ async function loadBookings() {
       customer_message,
       status,
       payment_status,
+      service_started_at,
       created_at,
       services(name),
       staff_members(full_name)
@@ -268,14 +269,29 @@ function displayBookings() {
     }
 
     if (booking.status === "approved") {
-      buttons = `
-        <button onclick="changeStatus('${booking.id}','completed')">
-          MARK COMPLETED
-        </button>
-        <button class="danger"
-          onclick="changeStatus('${booking.id}','cancelled')">
-          CANCEL
-        </button>`;
+
+    if (booking.service_started_at) {
+    buttons = `
+      <button onclick="completeService('${booking.id}')">
+        COMPLETE SERVICE
+      </button>`;
+   } else if (booking.payment_status === "paid") {
+    buttons = `
+      <button onclick="startService('${booking.id}')">
+        START SERVICE
+      </button>`;
+    } else {
+     buttons = `
+      <p class="small">
+        Service cannot start until full payment is verified.
+      </p>`;
+    }
+
+    buttons += `
+    <button class="danger"
+      onclick="changeStatus('${booking.id}','cancelled')">
+      CANCEL
+    </button>`;
     }
 
     return `
@@ -303,7 +319,71 @@ function displayBookings() {
   }).join("");
 }
 
-async function changeStatus(id, newStatus) {
+/* =========================================
+   SERVICE COMMENCEMENT
+========================================= */
+
+async function startService(id) {
+  const booking = allBookings.find(item => item.id === id);
+  if (!booking) return;
+
+  if (!confirm(
+    "Start service for booking " +
+    booking.booking_reference + "?"
+  )) return;
+
+  bookingMessage.textContent = "Starting service...";
+
+  const {error} = await client.rpc(
+    "start_protta_service",
+    {p_booking_id: id}
+  );
+
+  if (error) {
+    bookingMessage.textContent =
+      "Could not start service: " + error.message;
+    return;
+  }
+
+  bookingMessage.textContent =
+    "Service started successfully.";
+
+  await loadBookings();
+}
+
+/* =========================================
+   SERVICE COMPLETION
+========================================= */
+
+async function completeService(id) {
+  const booking = allBookings.find(item => item.id === id);
+  if (!booking) return;
+
+  if (!confirm(
+    "Mark service as completed for booking " +
+    booking.booking_reference + "?"
+  )) return;
+
+  bookingMessage.textContent = "Completing service...";
+
+  const {error} = await client.rpc(
+    "complete_protta_booking",
+    {p_booking_id: id}
+  );
+
+  if (error) {
+    bookingMessage.textContent =
+      "Could not complete service: " + error.message;
+    return;
+  }
+
+  bookingMessage.textContent =
+    "Service completed successfully.";
+
+  await loadBookings();
+}
+ 
+  async function changeStatus(id, newStatus) {
   const allowed = [
     "approved","rejected","cancelled","completed"
   ];
