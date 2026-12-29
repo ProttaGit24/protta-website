@@ -195,6 +195,27 @@ a{color:#e7c46a}
       </div>
     </div>
 
+    
+    <!-- CREATE INTERNAL TEST BOOKING -->
+    <div class="panel">
+      <h2>Create Internal Test Booking</h2>
+      <p class="muted">
+        Administrators can create a clearly labelled test booking
+        to verify the payment workflow. This does not represent
+        a real customer transaction.
+      </p>
+
+      <button
+        type="button"
+        class="blue"
+        id="createTestBookingButton"
+        onclick="createTestBooking()">
+        Create ₦5,000 Test Booking
+      </button>
+
+      <div id="testBookingMessage" class="message"></div>
+    </div>
+
     <!-- RECORD PAYMENT -->
     <div class="panel">
       <h2>Record a Customer Payment</h2>
@@ -358,6 +379,54 @@ function escapeHTML(value) {
 
 function openBookings() {
   window.location.href = "bookings.html";
+}
+
+/* =========================================
+   CREATE INTERNAL TEST BOOKING
+========================================= */
+
+async function createTestBooking() {
+  const button = $("createTestBookingButton");
+
+  button.disabled = true;
+  button.textContent = "Creating test booking...";
+
+  showMessage("testBookingMessage", "");
+
+  try {
+    const { data, error } = await client.rpc(
+      "create_protta_test_booking"
+    );
+
+    if (error) throw error;
+
+    const booking = Array.isArray(data) ? data[0] : data;
+
+    if (!booking || !booking.new_booking_reference) {
+      throw new Error("Booking was created, but its reference was not returned.");
+    }
+
+    showMessage(
+      "testBookingMessage",
+      "Test booking created successfully! Reference: " +
+      booking.new_booking_reference +
+      " | Agreed price: " +
+      money(booking.agreed_price),
+      "success"
+    );
+
+    await refreshDashboard();
+
+  } catch (error) {
+    showMessage(
+      "testBookingMessage",
+      "Could not create test booking: " + error.message,
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create ₦5,000 Test Booking";
+  }
 }
 
 /* =========================================
