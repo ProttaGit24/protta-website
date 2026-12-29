@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,89 +5,304 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PROTTA | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b12;color:#fff;font-family:Arial,sans-serif}
-header{background:#111827;padding:22px;border-bottom:2px solid #d6ae45}
-.logo{color:#e5bd55;font-size:27px;font-weight:bold}
-.sub{color:#aab6c5;font-size:12px;margin-top:5px}
-main{max-width:900px;margin:35px auto;padding:18px}
-.panel{background:#141c2b;padding:25px;border-radius:12px;margin-bottom:20px}
-h2{color:#e5bd55}
-input{width:100%;padding:14px;margin:9px 0;background:#080b12;border:1px solid #46536a;border-radius:7px;color:white}
-button{padding:13px 20px;background:#d6ae45;color:#101010;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:10px}
-button.secondary{background:#26354b;color:white}
-.message{color:#f2c75c;min-height:24px;margin-top:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.stat{background:#202b3d;padding:20px;border-radius:10px}
-.stat strong{display:block;color:#e5bd55;font-size:28px;margin-top:10px}
-.small{color:#aab6c5;font-size:13px}
-.hidden{display:none}
-footer{text-align:center;color:#8190a5;padding:30px;font-size:12px}
+body{
+  margin:0;
+  background:#080b12;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#111827;
+  padding:18px 20px;
+  border-bottom:1px solid #b89136;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h1{margin:0;color:#e7c46a;font-size:22px}
+header p{margin:5px 0 0;color:#aaa;font-size:12px}
+button{
+  border:0;
+  padding:11px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.gold{background:#d6ad4b;color:#111}
+.blue{background:#1686c9;color:#fff}
+.red{background:#c0392b;color:#fff}
+.green{background:#218c55;color:#fff}
+.gray{background:#333d4d;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.container{max-width:1200px;margin:auto;padding:20px}
+.panel{
+  background:#111827;
+  border:1px solid #263246;
+  border-radius:10px;
+  padding:20px;
+  margin-bottom:20px;
+}
+h2{color:#e7c46a;margin-top:0;font-size:19px}
+h3{color:#e7c46a;font-size:16px}
+input,select{
+  width:100%;
+  padding:12px;
+  margin:7px 0 14px;
+  background:#080b12;
+  color:white;
+  border:1px solid #39465c;
+  border-radius:6px;
+}
+label{font-size:13px;color:#ccc}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:14px;
+}
+.stat{
+  background:#182235;
+  border:1px solid #34445e;
+  border-radius:8px;
+  padding:18px;
+}
+.stat small{color:#aaa}
+.stat strong{
+  display:block;
+  font-size:25px;
+  color:#e7c46a;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
+.message{font-size:13px;margin:10px 0;line-height:1.5}
+.error{color:#ff7777}
+.success{color:#70d69a}
+.muted{color:#aaa;font-size:13px}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:700px;
+  font-size:13px;
+}
+th,td{
+  text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid #29364a;
+  vertical-align:top;
+}
+th{color:#e7c46a;background:#182235}
+td{color:#ddd}
+td button{margin:3px;padding:8px 10px;font-size:12px}
+.hidden{display:none!important}
+.login-box{max-width:430px;margin:70px auto}
+.login-box h2{text-align:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:4px;
+  background:#303b4e;
+  font-size:11px;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#777;
+  font-size:12px;
+}
+a{color:#e7c46a}
+@media(max-width:600px){
+  .container{padding:12px}
+  .panel{padding:15px}
+  header{padding:15px}
+  header h1{font-size:19px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">PROTTA</div>
-  <div class="sub">CREATIVITY. PURPOSE. IMPACTING GENERATIONS.</div>
+  <div>
+    <h1>PROTTA ADMIN</h1>
+    <p>Creativity. Purpose. Impacting Generations.</p>
+  </div>
+  <div class="actions hidden" id="headerActions">
+    <button class="gray" onclick="openBookings()">Bookings</button>
+    <button class="red" onclick="logout()">Sign Out</button>
+  </div>
 </header>
 
-<main>
+<main class="container">
 
-<section id="loginPanel" class="panel">
-  <h2>Administrator Login</h2>
-  <p class="small">Secure access for PROTTA management.</p>
+  <!-- LOGIN -->
+  <section id="loginSection" class="panel login-box">
+    <h2>Administrator Login</h2>
+    <p class="muted">Sign in with your authorised PROTTA administrator account.</p>
 
-  <form id="loginForm">
-    <input id="email" type="email" placeholder="Administrator email" required>
-    <input id="password" type="password" placeholder="Password" required>
-    <button type="submit">LOG IN</button>
-  </form>
-  <div id="loginMessage" class="message"></div>
-</section>
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" required autocomplete="username">
 
-<section id="dashboard" class="hidden">
-  <div class="panel">
-    <h2>Welcome to PROTTA Management</h2>
-    <p id="welcome" class="small">Administrator</p>
-    <button id="logoutButton" class="secondary">LOG OUT</button>
-  </div>
+      <label>Password</label>
+      <input type="password" id="loginPassword" required autocomplete="current-password">
 
-  <div class="cards">
-    <div class="stat">
-      Bookings
-      <strong id="bookingCount">—</strong>
-      <div class="small">Total records</div>
+      <button type="submit" class="gold" id="loginButton" style="width:100%">
+        Sign In
+      </button>
+    </form>
+
+    <div id="loginMessage" class="message"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboardSection" class="hidden">
+
+    <div class="panel">
+      <h2>Dashboard Overview</h2>
+      <p class="muted" id="welcomeMessage">Administrator dashboard</p>
+
+      <div class="grid">
+        <div class="stat">
+          <small>Total Bookings</small>
+          <strong id="bookingCount">0</strong>
+        </div>
+
+        <div class="stat">
+          <small>Total Payment Records</small>
+          <strong id="paymentCount">0</strong>
+        </div>
+
+        <div class="stat">
+          <small>Pending Payments</small>
+          <strong id="pendingPaymentCount">0</strong>
+        </div>
+
+        <div class="stat">
+          <small>Verified Revenue</small>
+          <strong id="verifiedRevenue">₦0.00</strong>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:18px">
+        <button class="blue" onclick="openBookings()">Manage Bookings</button>
+        <button class="gray" onclick="refreshDashboard()">Refresh Dashboard</button>
+      </div>
     </div>
-    <div class="stat">
-      Payments
-      <strong id="paymentCount">—</strong>
-      <div class="small">Total records</div>
-    </div>
-  </div>
 
-  <div class="panel">
-    <h2>Management Centre</h2>
-    <p><a href="bookings.html" style="color:#D4AF37; text-decoration:none; font-weight:bold;">Booking Management →</a></p>
-    <p>Payment verification</p>
-    <p>Customer management</p>
-    <p>Services and packages</p>
-    <p>Monthly and yearly revenue reports</p>
-    <div class="message" id="dashboardMessage">
-      Your administrator login is active.
-    </div>
-  </div>
-</section>
+    <!-- RECORD PAYMENT -->
+    <div class="panel">
+      <h2>Record a Customer Payment</h2>
+      <p class="muted">
+        Only approved bookings with an agreed price can receive payment records.
+        Payments are initially recorded as pending until verified.
+      </p>
 
+      <form id="paymentForm">
+
+        <label>Select Approved Booking</label>
+        <select id="bookingSelect" required>
+          <option value="">Loading approved bookings...</option>
+        </select>
+
+        <div id="bookingDetails" class="message muted"></div>
+
+        <label>Payment Amount (₦)</label>
+        <input
+          type="number"
+          id="paymentAmount"
+          min="0.01"
+          step="0.01"
+          placeholder="Enter amount received"
+          required
+        >
+
+        <label>Payment Method</label>
+        <select id="paymentMethod" required>
+          <option value="">Select payment method</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="debit_card">Debit Card</option>
+          <option value="ussd">USSD</option>
+          <option value="cash">Cash</option>
+          <option value="other">Other</option>
+        </select>
+
+        <label>Payment Reference (Optional)</label>
+        <input
+          type="text"
+          id="paymentReference"
+          placeholder="Transaction reference"
+        >
+
+        <label>Evidence URL (Optional)</label>
+        <input
+          type="url"
+          id="evidenceUrl"
+          placeholder="https://..."
+        >
+
+        <button type="submit" class="gold" id="recordPaymentButton">
+          Record Payment
+        </button>
+
+      </form>
+
+      <div id="paymentMessage" class="message"></div>
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+    <div class="panel">
+      <h2>Payment Management</h2>
+      <p class="muted">
+        Review recorded payments. Verify genuine payments or reject invalid records.
+      </p>
+
+      <div class="actions" style="margin-bottom:15px">
+        <button class="gray" onclick="loadPayments()">Refresh Payments</button>
+      </div>
+
+      <div id="paymentListMessage" class="message muted"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="paymentTableBody">
+            <tr><td colspan="8">Loading payments...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
 </main>
 
 <footer>
-  PROTTA MEDIA ENTERPRISE · PRIVATE ADMINISTRATION
+  PROTTA MEDIA ENTERPRISE &copy; 2026. All rights reserved.
 </footer>
 
 <script>
+/* =========================================
+   SUPABASE CONNECTION
+========================================= */
+
 const SUPABASE_URL = "https://xpwfwrhmqoonndoxuwwu.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_PLa1PWaJJsSkhj7grfmLtA_Ou7g08Bh";
 
 const client = window.supabase.createClient(
@@ -96,92 +310,641 @@ const client = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-const loginPanel = document.getElementById("loginPanel");
-const dashboard = document.getElementById("dashboard");
-const loginMessage = document.getElementById("loginMessage");
+let currentUser = null;
+let approvedBookings = [];
+let paymentRecords = [];
 
-async function showAdmin(user) {
-  const {data, error} = await client
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+/* =========================================
+   GENERAL HELPERS
+========================================= */
 
-  if (error || !data || data.role !== "admin") {
-    await client.auth.signOut();
-    loginPanel.classList.remove("hidden");
-    dashboard.classList.add("hidden");
-    loginMessage.textContent =
-      "Access denied. This account is not an administrator.";
-    return;
-  }
+const $ = (id) => document.getElementById(id);
 
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-
-  document.getElementById("welcome").textContent =
-    "Logged in as: " + user.email;
-
-  loadDashboard();
+function showMessage(elementId, message, type = "") {
+  const el = $(elementId);
+  el.textContent = message;
+  el.className = "message " + type;
 }
 
-async function loadDashboard() {
-  const {count: bookings, error: bookingError} =
-    await client.from("bookings")
-      .select("*", {count:"exact", head:true});
-
-  const {count: payments, error: paymentError} =
-    await client.from("payments")
-      .select("*", {count:"exact", head:true});
-
-  document.getElementById("bookingCount").textContent =
-    bookingError ? "—" : bookings;
-
-  document.getElementById("paymentCount").textContent =
-    paymentError ? "—" : payments;
+function money(amount, currency = "NGN") {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: currency || "NGN"
+  }).format(Number(amount || 0));
 }
 
-document.getElementById("loginForm")
-.addEventListener("submit", async function(event) {
+function displayDate(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-NG", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function openBookings() {
+  window.location.href = "bookings.html";
+}
+
+/* =========================================
+   LOGIN
+========================================= */
+
+$("loginForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  loginMessage.textContent = "Checking your login...";
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Signing in...";
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  showMessage("loginMessage", "");
 
-  const {data, error} = await client.auth.signInWithPassword({
-    email,
-    password
-  });
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
 
-  if (error) {
-    loginMessage.textContent = "Login failed: " + error.message;
+  try {
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    await checkAdminAccess();
+
+  } catch (error) {
+    showMessage("loginMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In";
+  }
+});
+
+/* =========================================
+   ADMIN ACCESS VERIFICATION
+========================================= */
+
+async function checkAdminAccess() {
+  if (!currentUser) {
+    showLogin();
     return;
   }
 
-  await showAdmin(data.user);
+  const { data: profile, error } = await client
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error || !profile || profile.role !== "admin") {
+    await client.auth.signOut();
+    currentUser = null;
+    showLogin();
+
+    showMessage(
+      "loginMessage",
+      "Access denied. This account is not an authorised PROTTA administrator.",
+      "error"
+    );
+
+    return;
+  }
+
+  $("loginSection").classList.add("hidden");
+  $("dashboardSection").classList.remove("hidden");
+  $("headerActions").classList.remove("hidden");
+
+  $("welcomeMessage").textContent =
+    "Signed in as " + (currentUser.email || "PROTTA Administrator");
+
+  await refreshDashboard();
+}
+
+function showLogin() {
+  $("loginSection").classList.remove("hidden");
+  $("dashboardSection").classList.add("hidden");
+  $("headerActions").classList.add("hidden");
+}
+
+/* =========================================
+   SESSION RESTORATION
+========================================= */
+
+client.auth.onAuthStateChange(async (event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    showLogin();
+  }
 });
 
-document.getElementById("logoutButton")
-.addEventListener("click", async function() {
-  await client.auth.signOut();
-  dashboard.classList.add("hidden");
-  loginPanel.classList.remove("hidden");
-  document.getElementById("password").value = "";
-  loginMessage.textContent = "You have logged out.";
+async function restoreSession() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error || !data.session) {
+    showLogin();
+    return;
+  }
+
+  currentUser = data.session.user;
+  await checkAdminAccess();
+}
+
+/* =========================================
+   DASHBOARD STATISTICS
+========================================= */
+
+async function loadDashboardStats() {
+  const [
+    bookingsResult,
+    paymentsResult,
+    pendingResult,
+    revenueResult
+  ] = await Promise.all([
+
+    client
+      .from("bookings")
+      .select("id", { count: "exact", head: true }),
+
+    client
+      .from("payments")
+      .select("id", { count: "exact", head: true }),
+
+    client
+      .from("payments")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending"),
+
+    client
+      .from("payments")
+      .select("amount")
+      .eq("status", "verified")
+
+  ]);
+
+  if (bookingsResult.error) throw bookingsResult.error;
+  if (paymentsResult.error) throw paymentsResult.error;
+  if (pendingResult.error) throw pendingResult.error;
+  if (revenueResult.error) throw revenueResult.error;
+
+  const revenue = (revenueResult.data || []).reduce(
+    (total, payment) => total + Number(payment.amount || 0),
+    0
+  );
+
+  $("bookingCount").textContent = bookingsResult.count ?? 0;
+  $("paymentCount").textContent = paymentsResult.count ?? 0;
+  $("pendingPaymentCount").textContent = pendingResult.count ?? 0;
+  $("verifiedRevenue").textContent = money(revenue);
+}
+
+/* =========================================
+   LOAD APPROVED BOOKINGS
+========================================= */
+
+async function loadApprovedBookings() {
+  const select = $("bookingSelect");
+
+  select.innerHTML = '<option value="">Loading bookings...</option>';
+
+  const { data, error } = await client
+    .from("bookings")
+    .select(`
+      id,
+      booking_reference,
+      customer_name,
+      customer_email,
+      total_amount,
+      currency,
+      payment_status,
+      status
+    `)
+    .eq("status", "approved")
+    .not("total_amount", "is", null)
+    .gt("total_amount", 0)
+    .neq("payment_status", "paid")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    select.innerHTML = '<option value="">Unable to load bookings</option>';
+    throw error;
+  }
+
+  approvedBookings = data || [];
+
+  if (approvedBookings.length === 0) {
+    select.innerHTML = '<option value="">No eligible approved bookings</option>';
+    $("bookingDetails").textContent =
+      "There are currently no approved bookings with outstanding payments.";
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select a booking</option>';
+
+  approvedBookings.forEach(booking => {
+    const option = document.createElement("option");
+    option.value = booking.id;
+    option.textContent =
+      booking.booking_reference + " — " +
+      booking.customer_name + " — " +
+      money(booking.total_amount, booking.currency);
+
+    select.appendChild(option);
+  });
+}
+
+/* =========================================
+   CALCULATE OUTSTANDING BALANCE
+========================================= */
+
+async function calculateBookingBalance(booking) {
+  const { data, error } = await client
+    .from("payments")
+    .select("amount,status")
+    .eq("booking_id", booking.id)
+    .in("status", ["pending", "verified"]);
+
+  if (error) throw error;
+
+  const reserved = (data || []).reduce(
+    (total, payment) => total + Number(payment.amount || 0),
+    0
+  );
+
+  const agreed = Number(booking.total_amount || 0);
+
+  return {
+    agreed,
+    reserved,
+    available: Math.max(0, agreed - reserved)
+  };
+}
+
+/* =========================================
+   BOOKING SELECTION
+========================================= */
+
+$("bookingSelect").addEventListener("change", async function() {
+  const booking = approvedBookings.find(item => item.id === this.value);
+
+  $("paymentAmount").value = "";
+  $("paymentAmount").removeAttribute("max");
+
+  if (!booking) {
+    $("bookingDetails").textContent = "";
+    return;
+  }
+
+  $("bookingDetails").textContent = "Checking outstanding balance...";
+
+  try {
+    const balance = await calculateBookingBalance(booking);
+
+    $("bookingDetails").textContent =
+      "Booking: " + booking.booking_reference +
+      " | Agreed price: " + money(balance.agreed, booking.currency) +
+      " | Pending + verified payments: " + money(balance.reserved, booking.currency) +
+      " | Available balance: " + money(balance.available, booking.currency);
+
+    $("paymentAmount").max = balance.available.toFixed(2);
+
+    if (balance.available <= 0) {
+      $("bookingDetails").textContent +=
+        " — No additional payment can be recorded.";
+    }
+
+  } catch (error) {
+    $("bookingDetails").textContent =
+      "Could not calculate balance: " + error.message;
+  }
 });
 
-async function checkExistingSession() {
-  const {data} = await client.auth.getSession();
+/* =========================================
+   RECORD PAYMENT
+========================================= */
 
-  if (data.session) {
-    await showAdmin(data.session.user);
+$("paymentForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = $("recordPaymentButton");
+  button.disabled = true;
+  button.textContent = "Recording...";
+
+  showMessage("paymentMessage", "");
+
+  try {
+    const bookingId = $("bookingSelect").value;
+    const amount = Number($("paymentAmount").value);
+    const method = $("paymentMethod").value;
+    const reference = $("paymentReference").value.trim() || null;
+    const evidence = $("evidenceUrl").value.trim() || null;
+
+    if (!bookingId) {
+      throw new Error("Please select an approved booking.");
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error("Enter a valid payment amount.");
+    }
+
+    if (!method) {
+      throw new Error("Please select a payment method.");
+    }
+
+    const booking = approvedBookings.find(item => item.id === bookingId);
+
+    if (!booking) {
+      throw new Error("Selected booking could not be found. Refresh and try again.");
+    }
+
+    const balance = await calculateBookingBalance(booking);
+
+    if (amount > balance.available) {
+      throw new Error(
+        "The amount exceeds the available balance of " +
+        money(balance.available, booking.currency) + "."
+      );
+    }
+
+    const { data, error } = await client.rpc("record_protta_payment", {
+      p_booking_id: bookingId,
+      p_amount: amount,
+      p_payment_method: method,
+      p_payment_reference: reference,
+      p_evidence_url: evidence
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      "paymentMessage",
+      "Payment recorded successfully. It is awaiting verification.",
+      "success"
+    );
+
+    $("paymentForm").reset();
+    $("bookingDetails").textContent = "";
+
+    await refreshDashboard();
+
+  } catch (error) {
+    showMessage("paymentMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Record Payment";
+  }
+});
+
+/* =========================================
+   LOAD PAYMENT HISTORY
+========================================= */
+
+async function loadPayments() {
+  const body = $("paymentTableBody");
+
+  body.innerHTML = '<tr><td colspan="8">Loading payments...</td></tr>';
+
+  showMessage("paymentListMessage", "Loading payment records...");
+
+  const { data, error } = await client
+    .from("payments")
+    .select(`
+      id,
+      booking_id,
+      amount,
+      payment_method,
+      payment_reference,
+      evidence_url,
+      status,
+      created_at,
+      bookings!payments_booking_id_fkey (
+        booking_reference,
+        customer_name,
+        customer_email,
+        total_amount,
+        currency,
+        payment_status
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    body.innerHTML =
+      '<tr><td colspan="8">Unable to load payment records.</td></tr>';
+
+    showMessage("paymentListMessage", error.message, "error");
+    return;
+  }
+
+  paymentRecords = data || [];
+
+  if (paymentRecords.length === 0) {
+    body.innerHTML =
+      '<tr><td colspan="8">No payment records found.</td></tr>';
+
+    showMessage("paymentListMessage", "No payments have been recorded yet.");
+    return;
+  }
+
+  showMessage(
+    "paymentListMessage",
+    paymentRecords.length + " payment record(s) found."
+  );
+
+  body.innerHTML = "";
+
+  paymentRecords.forEach(payment => {
+    const booking = payment.bookings || {};
+
+    const row = document.createElement("tr");
+
+    const reference = payment.payment_reference
+      ? escapeHTML(payment.payment_reference)
+      : "—";
+
+    const method = escapeHTML(
+      String(payment.payment_method || "").replaceAll("_", " ")
+    );
+
+    const status = escapeHTML(payment.status);
+
+    let actionHTML = '<span class="badge">' + status + '</span>';
+
+    if (payment.status === "pending") {
+      actionHTML = `
+        <button class="green" data-action="verify" data-id="${escapeHTML(payment.id)}">
+          Verify
+        </button>
+        <button class="red" data-action="reject" data-id="${escapeHTML(payment.id)}">
+          Reject
+        </button>
+      `;
+    } else if (payment.status === "verified" && payment.evidence_url) {
+      actionHTML = `
+        <span class="badge">verified</span><br>
+        <a href="${escapeHTML(payment.evidence_url)}"
+           target="_blank" rel="noopener noreferrer">Evidence</a>
+      `;
+    } else {
+      actionHTML = '<span class="badge">' + status + '</span>';
+    }
+
+    if (payment.status === "pending" && payment.evidence_url) {
+      actionHTML += `
+        <br><a href="${escapeHTML(payment.evidence_url)}"
+        target="_blank" rel="noopener noreferrer">Evidence</a>
+      `;
+    }
+
+    row.innerHTML = `
+      <td>${escapeHTML(booking.booking_reference || "—")}</td>
+      <td>
+        ${escapeHTML(booking.customer_name || "—")}<br>
+        <span class="muted">${escapeHTML(booking.customer_email || "")}</span>
+      </td>
+      <td>${money(payment.amount, booking.currency)}</td>
+      <td>${method}</td>
+      <td>${reference}</td>
+      <td><span class="badge">${status}</span></td>
+      <td>${displayDate(payment.created_at)}</td>
+      <td>${actionHTML}</td>
+    `;
+
+    body.appendChild(row);
+  });
+}
+
+/* =========================================
+   VERIFY / REJECT PAYMENT ACTIONS
+========================================= */
+
+$("paymentTableBody").addEventListener("click", async function(event) {
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const paymentId = button.dataset.id;
+  const action = button.dataset.action;
+
+  if (!paymentId) return;
+
+  if (action === "verify") {
+    const confirmed = confirm(
+      "Have you independently confirmed that this payment was received?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Verifying...";
+
+    try {
+      const { error } = await client.rpc("verify_protta_payment", {
+        p_payment_id: paymentId
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        "paymentListMessage",
+        "Payment verified successfully.",
+        "success"
+      );
+
+      await refreshDashboard();
+
+    } catch (error) {
+      showMessage("paymentListMessage", error.message, "error");
+      await loadPayments();
+    }
+  }
+
+  if (action === "reject") {
+    const confirmed = confirm(
+      "Are you sure you want to reject this payment record?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Rejecting...";
+
+    try {
+      const { error } = await client.rpc("reject_protta_payment", {
+        p_payment_id: paymentId
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        "paymentListMessage",
+        "Payment record rejected.",
+        "success"
+      );
+
+      await refreshDashboard();
+
+    } catch (error) {
+      showMessage("paymentListMessage", error.message, "error");
+      await loadPayments();
+    }
+  }
+});
+
+/* =========================================
+   REFRESH DASHBOARD
+========================================= */
+
+async function refreshDashboard() {
+  try {
+    await Promise.all([
+      loadDashboardStats(),
+      loadApprovedBookings(),
+      loadPayments()
+    ]);
+  } catch (error) {
+    console.error(error);
+    showMessage("paymentMessage", error.message, "error");
   }
 }
 
-checkExistingSession();
-</script>
+/* =========================================
+   SIGN OUT
+========================================= */
 
+async function logout() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert("Unable to sign out: " + error.message);
+    return;
+  }
+
+  currentUser = null;
+  showLogin();
+}
+
+/* =========================================
+   START APPLICATION
+========================================= */
+
+restoreSession();
+
+</script>
 </body>
 </html>
